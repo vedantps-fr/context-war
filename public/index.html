@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONTEXT WAR — Placement Eligibility Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <path d="M8 9h8M8 13h8M8 17h5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">CONTEXT WAR</h1>
+          <p class="brand-subtitle">EVERY RECORD COUNTS. EVERY PROOF MATTERS.</p>
+        </div>
+      </div>
+
+      <div class="status-pills">
+        <span class="pill pill-cyan"><span class="dot dot-cyan"></span> ENGINE · DETERMINISTIC</span>
+        <span class="pill pill-green"><span class="dot dot-green"></span> API · /api/context-war</span>
+        <span class="pill pill-green"><span class="dot dot-green"></span> MAX EVIDENCE · 5 IDS</span>
+        <button id="resetBtn" class="pill pill-red btn-action" type="button">↻ Reset Case</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-bar" role="tablist">
+      <button class="tab active" data-tab="evaluator" type="button">▶ Evaluator</button>
+      <button class="tab" data-tab="records" type="button">Records (<span id="tabRecordCount">30</span>)</button>
+      <button class="tab" data-tab="scoring" type="button">Scoring Sim</button>
+      <button class="tab" data-tab="api" type="button">API &amp; JSON</button>
+    </nav>
+
+    <!-- 5-Column KPI Strip -->
+    <section class="kpi-grid" aria-label="Evaluation Metrics">
+      <article class="kpi-card accent-amber">
+        <div class="kpi-head">
+          <span class="kpi-label">TOTAL RECORDS</span>
+          <span class="kpi-icon text-amber">◫</span>
+        </div>
+        <div id="kpiTotal" class="kpi-value">30</div>
+        <div class="kpi-sub">Records in active packet</div>
+      </article>
+
+      <article class="kpi-card accent-cyan">
+        <div class="kpi-head">
+          <span class="kpi-label">VERDICT</span>
+          <span class="kpi-icon text-cyan">◈</span>
+        </div>
+        <div id="kpiVerdict" class="kpi-value kpi-verdict">ELIGIBLE</div>
+        <div class="kpi-sub">Final placement decision</div>
+      </article>
+
+      <article class="kpi-card accent-green">
+        <div class="kpi-head">
+          <span class="kpi-label">EVIDENCE CITED</span>
+          <span class="kpi-icon text-green">✓</span>
+        </div>
+        <div id="kpiEvidenceCount" class="kpi-value">3 / 5</div>
+        <div class="kpi-sub">Minimal proof IDs returned</div>
+      </article>
+
+      <article class="kpi-card accent-violet">
+        <div class="kpi-head">
+          <span class="kpi-label">NOISE FILTERED</span>
+          <span class="kpi-icon text-violet">⊘</span>
+        </div>
+        <div id="kpiFiltered" class="kpi-value">27</div>
+        <div class="kpi-sub">Drafts &amp; distractors dropped</div>
+      </article>
+
+      <article class="kpi-card accent-rose">
+        <div class="kpi-head">
+          <span class="kpi-label">EVAL LATENCY</span>
+          <span class="kpi-icon text-amber">⚡</span>
+        </div>
+        <div id="kpiLatency" class="kpi-value">1 ms</div>
+        <div class="kpi-sub">POST /api/context-war</div>
+      </article>
+    </section>
+
+    <!-- Main Workspace Panel -->
+    <main class="arena-panel">
+      <div class="arena-header">
+        <div class="arena-title-group">
+          <h2 class="arena-title">PLACEMENT ELIGIBILITY ARENA</h2>
+          <span class="badge-live">LIVE EVALUATION</span>
+        </div>
+        <div id="caseSelector" class="case-pills"></div>
+      </div>
+
+      <!-- Tab: Evaluator -->
+      <section id="tab-evaluator" class="tab-content active">
+        <div class="query-bar">
+          <div class="query-input-wrap">
+            <label class="micro-label" for="questionInput">PLACEMENT QUESTION</label>
+            <input id="questionInput" class="hud-input" type="text" value="Does Asha qualify for the Nexa placement drive?" />
+          </div>
+          <button id="runEvalBtn" class="btn-primary" type="button">▶ RUN POST /api/context-war</button>
+        </div>
+
+        <div class="arena-split">
+          <!-- Left: Cited Minimal Evidence & Reasoning -->
+          <div class="panel-box">
+            <div class="box-header">
+              <span class="micro-label">MINIMAL PROOF CITATIONS (1–5 IDS)</span>
+              <span id="reasoningBadge" class="badge-status"></span>
+            </div>
+            <p id="reasoningText" class="reasoning-copy"></p>
+            <div id="evidenceCards" class="card-stack"></div>
+
+            <div class="discarded-section">
+              <div class="micro-label">OVERRIDDEN DRAFTS &amp; CORRECTIONS</div>
+              <div id="discardedList" class="discarded-list"></div>
+            </div>
+          </div>
+
+          <!-- Right: Live API Response JSON -->
+          <div class="panel-box">
+            <div class="box-header">
+              <span class="micro-label">LIVE JSON RESPONSE</span>
+              <button id="copyJsonBtn" class="btn-ghost" type="button">Copy JSON</button>
+            </div>
+            <pre id="jsonOutput" class="code-block"></pre>
+            <div class="score-banner">
+              <div>
+                <div class="micro-label">BENCHMARK SCORE PREVIEW</div>
+                <div id="scoreSummary" class="score-sub">Comparing against expected minimal evidence</div>
+              </div>
+              <div id="scoreValue" class="score-big">100 / 100</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Records (30) -->
+      <section id="tab-records" class="tab-content">
+        <div class="records-toolbar">
+          <input id="recordSearch" class="hud-input" type="text" placeholder="Filter 30 records by ID or keyword..." />
+          <span class="micro-label">GREEN = CITED EVIDENCE · AMBER = SUPERSEDED DRAFT/OLD RECORD</span>
+        </div>
+        <div id="recordsGrid" class="records-grid"></div>
+      </section>
+
+      <!-- Tab: Scoring Sim -->
+      <section id="tab-scoring" class="tab-content">
+        <div class="panel-box">
+          <div class="box-header">
+            <span class="micro-label">KLYMB CONTEXT WAR SCORING FORMULA</span>
+          </div>
+          <p class="reasoning-copy">
+            <strong>100 points per case:</strong> 40 pts for exact <code>decision</code> + up to 60 pts for evidence:
+            <code>120 × matching IDs ÷ (submitted ID count + expected ID count)</code>. Duplicate, unknown, missing, or &gt;5 IDs score 0.
+          </p>
+          <div class="sim-grid">
+            <div>
+              <label class="micro-label" for="simExpected">EXPECTED MINIMAL IDS (COMMA-SEPARATED)</label>
+              <input id="simExpected" class="hud-input" type="text" value="D1, D3, D5" />
+            </div>
+            <div>
+              <label class="micro-label" for="simSubmitted">SUBMITTED IDS (COMMA-SEPARATED)</label>
+              <input id="simSubmitted" class="hud-input" type="text" value="D1, D3, D5" />
+            </div>
+          </div>
+          <div class="score-banner" style="margin-top: 16px;">
+            <div class="micro-label">CALCULATED SCORE (ASSUMING CORRECT DECISION)</div>
+            <div id="simScoreResult" class="score-big">100 / 100</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: API & JSON -->
+      <section id="tab-api" class="tab-content">
+        <div class="panel-box">
+          <div class="box-header">
+            <span class="micro-label">CUSTOM JSON PAYLOAD TESTER (POST /api/context-war)</span>
+            <button id="runCustomJsonBtn" class="btn-primary" type="button">▶ SEND CUSTOM REQUEST</button>
+          </div>
+          <textarea id="customJsonInput" class="code-textarea" spellcheck="false"></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
