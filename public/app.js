@@ -100,7 +100,7 @@ async function runEvaluation(customPayload = null) {
   (data.evidence || []).forEach((id) => {
     const card = document.createElement("div");
     card.className = `evidence-card ${cardTone}`;
-    card.innerHTML = `<span class="doc-id">${id}</span><div class="doc-text">${escapeHtml(
+    card.innerHTML = `<span class="doc-id">${escapeHtml(id)}</span><div class="doc-text">${escapeHtml(
       docMap.get(id) || "(Unknown document)"
     )}</div>`;
     cardsEl.appendChild(card);
@@ -156,7 +156,7 @@ function renderRecordsGrid(documents, result) {
     .forEach((d) => {
       const tile = document.createElement("div");
       tile.className = `record-tile ${cited.has(d.id) ? "is-cited" : discarded.has(d.id) ? "is-discarded" : ""}`;
-      tile.innerHTML = `<span class="doc-id">${d.id}</span><div class="doc-text">${escapeHtml(d.text)}</div>`;
+      tile.innerHTML = `<span class="doc-id">${escapeHtml(d.id)}</span><div class="doc-text">${escapeHtml(d.text)}</div>`;
       grid.appendChild(tile);
     });
 }
@@ -184,7 +184,9 @@ function escapeHtml(str) {
   return String(str)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 // Event listeners
